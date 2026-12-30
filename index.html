@@ -434,7 +434,8 @@ function renderLoot(){const r=L(),ms=r.members,has=id=>ms.some(m=>m.id===id);
  $("#picks").innerHTML=r.loot.map(x=>{const won=r.wins.some(w=>w.id===x.id),o=ms.find(m=>m.id===x.owner);return `<label class="loot"><input type="checkbox" data-pick="${x.id}" ${r.pick[x.id]?"checked":""} ${won?"disabled":""}><span>${esc(x.name)} <span class="small">${esc(o?.name||x.raw||"未指定")}${won?"・已抽出":""}</span></span></label>`;}).join("")||'<div class="small">還沒有寶物</div>';
  const p=pool();if(!spinning)$("#prize").textContent=p.length?`剩 ${p.length} 個寶物待抽`:"請勾選要抽的寶物";
  $("#players").innerHTML=players().map((n,i)=>`<div class="item-row"><span class="item-name">${esc(n)}</span>${del("dp",i)}</div>`).join("");
- $("#wins").innerHTML=r.wins.map(w=>`<div class="item-row"><span class="item-name">${esc(w.item)}</span><b>${esc(w.who)}</b></div>`).join("")||'<div class="small">尚未抽獎</div>';
+ const by=new Map();r.wins.forEach(w=>by.set(w.who,[...(by.get(w.who)||[]),w.item]));
+ $("#wins").innerHTML=[...by].sort((a,b)=>b[1].length-a[1].length).map(([who,items])=>`<div class="item-row" style="align-items:flex-start;justify-content:space-between"><b style="flex:1">${esc(who)}（${items.length}）</b><div style="text-align:right">${items.map(i=>`<div>${esc(i)}</div>`).join("")}</div></div>`).join("")||'<div class="small">尚未抽獎</div>';
  if(!spinning){drawWheel(players(),"#wheel");drawWheel(p.map(x=>x.name),"#itemWheel");}}
 function drawWheel(a,id){const c=$(id),g=c.getContext("2d"),n=a.length||1,step=2*Math.PI/n;c.getAnimations().forEach(x=>x.cancel());c.style.transform="";g.clearRect(0,0,600,600);
  for(let i=0;i<n;i++){const s=-Math.PI/2+i*step;g.beginPath();g.moveTo(300,300);g.arc(300,300,295,s,s+step);g.fillStyle=`hsl(${i*360/n} 55% 72%)`;g.fill();g.save();g.translate(300,300);g.rotate(s+step/2);g.fillStyle="#17131f";g.font="bold 24px sans-serif";g.textAlign="right";g.fillText((a[i]||"").slice(0,10),280,8);g.restore();}}
