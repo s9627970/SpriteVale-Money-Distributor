@@ -30,7 +30,7 @@ input,textarea,select{width:100%;min-width:0;background:var(--sunk);border:1px s
 .modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:16px;z-index:50}.modal.show{display:grid}.modal-card{background:var(--panel);border-radius:12px;padding:20px;width:min(900px,100%);max-height:88vh;overflow:auto}.empty{color:var(--muted);text-align:center;padding:16px}
 .drop{display:block;border:2px dashed var(--line);border-radius:8px;padding:16px;text-align:center;cursor:pointer;margin-bottom:10px}#thumbs img{max-height:90px;max-width:220px;border:1px solid var(--line);border-radius:4px}#thumbs{margin-bottom:8px}#zone{caret-color:transparent;cursor:text}
 .slot.kept{border-color:var(--gold-bg);box-shadow:inset 0 0 0 1px var(--gold-bg)}.loot{display:flex;gap:8px;padding:4px 0;color:var(--green);cursor:pointer}
-.wheelbox{position:relative;width:min(380px,100%);margin:auto}.wheelbox canvas{width:100%;display:block;transition:transform 4s cubic-bezier(.12,.7,.1,1)}
+.wheels{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));text-align:center}.wheelbox{position:relative;width:min(380px,100%);margin:auto}.wheelbox canvas{width:100%;display:block;transition:transform 4s cubic-bezier(.12,.7,.1,1)}
 .wheelbox:after{content:"";position:absolute;top:-4px;left:calc(50% - 12px);border:12px solid transparent;border-top:24px solid var(--text)}
 @media(prefers-reduced-motion:reduce){.wheelbox canvas{transition:none}}
 </style>
@@ -68,8 +68,9 @@ input,textarea,select{width:100%;min-width:0;background:var(--sunk);border:1px s
 <div id="after">
 <h2>3. 各成員寶物（每人最多保留一個）</h2><div class="grid" id="slots"></div>
 <section class="panel"><div class="panel-head"><div class="panel-title">4. 剩餘寶物轉盤抽獎</div><label><input type="checkbox" id="once"> 中獎者移出轉盤</label></div>
-<div class="main-grid"><div><div class="wheelbox"><canvas id="wheel" width="600" height="600"></canvas></div><p style="text-align:center"><b id="prize"></b><br><button class="btn primary" id="spin">轉動轉盤</button></p></div>
-<div><b>抽獎人</b><div id="players"></div><div class="row"><input id="pName" placeholder="新增抽獎人"><button class="btn" id="pAdd">新增</button><button class="btn" id="pReset">帶入全隊</button></div><p><b>抽獎結果</b></p><div id="wins"></div><button class="btn" id="wReset">清除結果重抽</button></div></div></section>
+<div class="wheels"><div><p><b>抽人</b></p><div class="wheelbox"><canvas id="wheel" width="600" height="600" aria-label="抽人轉盤"></canvas></div></div><div><p><b>抽寶物</b></p><div class="wheelbox"><canvas id="itemWheel" width="600" height="600" aria-label="抽寶物轉盤"></canvas></div></div></div>
+<p style="text-align:center"><b id="prize" role="status"></b><br><button class="btn primary" id="spin">兩個轉盤一起轉</button></p>
+<div class="main-grid"><div><b>抽獎人</b><div id="players"></div><div class="row"><input id="pName" placeholder="新增抽獎人"><button class="btn" id="pAdd">新增</button><button class="btn" id="pReset">帶入全隊</button></div></div><div><p><b>抽獎結果</b></p><div id="wins"></div><button class="btn" id="wReset">清除結果重抽</button></div></div></section>
 </div></div>
 <div id="moneyView" hidden>
   <section class="cards">
@@ -433,16 +434,19 @@ function renderLoot(){const r=L(),ms=r.members,has=id=>ms.some(m=>m.id===id);
  $("#endBtn").hidden=!!r.ended;$("#after").hidden=!r.ended;
  const slots=[...ms];while(slots.length<8)slots.push(null);
  $("#slots").innerHTML=slots.map(m=>{if(!m)return '<div class="panel slot empty">空位</div>';const list=r.loot.filter(x=>x.owner===m.id);return `<div class="panel slot ${r.keep[m.id]?"kept":""}"><b>${esc(m.name)}</b>${list.map(x=>`<label class="loot"><input type="checkbox" data-keep="${x.id}" data-m="${m.id}" ${r.keep[m.id]===x.id?"checked":""} ${r.wins.length?"disabled":""}>${esc(x.name)}</label>`).join("")||'<div class="small">沒有寶物</div>'}</div>`;}).join("");
- const p=pool();$("#prize").textContent=p.length?`下一個獎品：${p[0].name}（剩 ${p.length} 個）`:"沒有待抽的寶物";
+ const p=pool();if(!spinning)$("#prize").textContent=p.length?`剩 ${p.length} 個寶物待抽`:"沒有待抽的寶物";
  $("#players").innerHTML=players().map((n,i)=>`<div class="item-row"><span class="item-name">${esc(n)}</span>${del("dp",i)}</div>`).join("");
  $("#wins").innerHTML=r.wins.map(w=>`<div class="item-row"><span class="item-name">${esc(w.item)}</span><b>${esc(w.who)}</b></div>`).join("")||'<div class="small">尚未抽獎</div>';
- if(!spinning)drawWheel(players());}
-function drawWheel(a){const c=$("#wheel"),g=c.getContext("2d"),n=a.length||1,step=2*Math.PI/n;c.style.transition="none";c.style.transform="";c.offsetWidth;c.style.transition="";g.clearRect(0,0,600,600);
+ if(!spinning){drawWheel(players(),"#wheel");drawWheel(p.map(x=>x.name),"#itemWheel");}}
+function drawWheel(a,id){const c=$(id),g=c.getContext("2d"),n=a.length||1,step=2*Math.PI/n;c.style.transition="none";c.style.transform="";c.offsetWidth;c.style.transition="";g.clearRect(0,0,600,600);
  for(let i=0;i<n;i++){const s=-Math.PI/2+i*step;g.beginPath();g.moveTo(300,300);g.arc(300,300,295,s,s+step);g.fillStyle=`hsl(${i*360/n} 55% 72%)`;g.fill();g.save();g.translate(300,300);g.rotate(s+step/2);g.fillStyle="#17131f";g.font="bold 24px sans-serif";g.textAlign="right";g.fillText((a[i]||"").slice(0,10),280,8);g.restore();}}
 let spinning=false;
-$("#spin").onclick=()=>{const a=[...players()],prize=pool()[0],r=L();if(spinning||!prize||!a.length)return status("需要至少一位抽獎人與一個待抽寶物。");
- drawWheel(a);spinning=true;$("#lootView").inert=true;$("#roundBar").inert=true;const i=crypto.getRandomValues(new Uint32Array(1))[0]%a.length;$("#wheel").style.transform=`rotate(${1800-(i+.5)*360/a.length}deg)`;
- setTimeout(()=>{r.wins.push({id:prize.id,item:prize.name,who:a[i]});if($("#once").checked)r.players=a.filter((_,j)=>j!==i);save();status(`${a[i]} 抽中 ${prize.name}`);$("#lootView").inert=false;$("#roundBar").inert=false;setTimeout(()=>{spinning=false;render();},1500);},matchMedia("(prefers-reduced-motion:reduce)").matches?0:4100);};
+$("#spin").onclick=()=>{const a=[...players()],p=pool(),r=L();if(spinning||!p.length||!a.length)return status("需要至少一位抽獎人與一個待抽寶物。");
+ drawWheel(a,"#wheel");drawWheel(p.map(x=>x.name),"#itemWheel");spinning=true;$("#lootView").inert=true;$("#roundBar").inert=true;$("#prize").textContent="抽獎中…";
+ const pick=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n,turn=(id,i,n,t)=>$(id).style.transform=`rotate(${t*360-(i+.5)*360/n}deg)`;
+ const i=pick(a.length),j=pick(p.length),prize=p[j];turn("#wheel",i,a.length,5);turn("#itemWheel",j,p.length,7);
+ setTimeout(()=>{r.wins.push({id:prize.id,item:prize.name,who:a[i]});if($("#once").checked)r.players=a.filter((_,k)=>k!==i);save();$("#prize").textContent=`${a[i]} 抽中 ${prize.name}`;$("#lootView").inert=false;$("#roundBar").inert=false;
+  setTimeout(()=>{spinning=false;const msg=$("#prize").textContent;render();$("#prize").textContent=msg;},2500);},matchMedia("(prefers-reduced-motion:reduce)").matches?0:4100);};
 const commit=()=>{save();render();};
 $("#lootView").addEventListener("change",e=>{const d=e.target.dataset,r=L(),v=e.target.value;
  if(d.rename)r.members.find(m=>m.id===d.rename).name=v.trim()||"未命名";
