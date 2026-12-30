@@ -3,89 +3,36 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>打團分錢計算器 v2.5 多團版</title>
+<title>打團戰利品與分錢工具</title>
 <meta name="theme-color" content="#0b1220" />
 <style>
-:root{
-  --bg:#0a111d;--panel:#172233;--panel2:#111b2c;--line:#28384d;--text:#f1f5f9;
-  --muted:#8190a8;--green:#16c79a;--green2:#0c8b70;--blue:#57a3ff;--yellow:#f5b51b;
-  --red:#ff5c7a;--cyan:#45d4cf;--shadow:0 14px 40px rgba(0,0,0,.22);--radius:17px;
-}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
-button,input,textarea{font:inherit}
-button{cursor:pointer}
-.topbar{height:100px;border-bottom:1px solid #202c3e;background:#0f1827;display:flex;align-items:center;justify-content:space-between;padding:0 26px;gap:16px;position:sticky;top:0;z-index:20}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#1ed0a3,#08a37d);display:grid;place-items:center;font-weight:900;box-shadow:0 8px 24px rgba(22,199,154,.2)}
-.title-wrap{line-height:1.15}
-.title{font-size:18px;font-weight:900;display:flex;gap:8px;align-items:center}
-.badge{font-size:11px;border:1px solid #178d76;color:#39d9b0;border-radius:7px;padding:3px 6px}
-.subtitle{font-size:12px;color:#7e8ba1;margin-top:4px}
-.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.btn{border:1px solid #33465e;background:#192438;color:#e9eef6;border-radius:9px;padding:8px 12px;font-weight:700}
-.btn:hover{filter:brightness(1.12)}
-.btn.primary{background:#069d7a;border-color:#08a986;color:#fff;box-shadow:0 7px 18px rgba(0,157,122,.2)}
-.btn.blue{border-color:#315f8e;background:#17283e}
-.btn.ghost{background:transparent}
-.btn.danger{border-color:#5d3140;color:#ff9aac;background:#261622}
-.roundbar{height:46px;border-bottom:1px solid #202c3e;background:#0d1624;display:flex;align-items:center;padding:0 26px;gap:8px;overflow:auto}
-.round{border:1px solid #213148;background:#152137;color:#aeb9ca;border-radius:16px;padding:6px 13px;font-size:12px;white-space:nowrap}
-.round.active{color:#64e7c0;border-color:#087b68;background:#122a2b}
-.round .count{font-size:10px;padding:1px 6px;border-radius:10px;background:#0d182a;margin-left:4px}
-.container{padding:24px 26px 35px;max-width:1500px;margin:auto}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px;box-shadow:var(--shadow);min-height:116px;position:relative}
-.card .label{font-size:13px;color:#b3bdcc}
-.card .value{font-size:27px;font-weight:900;margin-top:10px;letter-spacing:.3px}
-.card .note{font-size:11px;color:#6f7d92;margin-top:6px}
-.card .icon{position:absolute;right:16px;top:16px;opacity:.65}
-.card.fee .value{color:#ffbf2f}.card.net .value{color:#64a8ff}.card.per .value{color:#35d6a5}
-.card.per{border-color:#197f6a}
-.main-grid{display:grid;grid-template-columns:minmax(420px,.92fr) minmax(560px,1.25fr);gap:22px}
-.left-col,.right-col{display:flex;flex-direction:column;gap:22px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
-.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}
-.panel-title{display:flex;align-items:center;gap:9px;font-weight:900;font-size:17px}
-.panel-title .dot{color:var(--green)}
-.panel-sub{font-size:11px;color:#7c899d}
-.form-row{display:flex;gap:8px}
-input,textarea{width:100%;border:1px solid #33445d;background:#0f192a;color:#eef4fb;border-radius:9px;padding:10px 12px;outline:none}
-input:focus,textarea:focus{border-color:#2bc4a2;box-shadow:0 0 0 3px rgba(43,196,162,.1)}
-.item-list{display:flex;flex-direction:column;gap:7px;margin-top:14px}
-.item-row{display:grid;grid-template-columns:26px 1fr auto auto;gap:8px;align-items:center;background:#111c2e;border:1px solid #1c2b40;border-radius:10px;padding:9px 10px}
-.item-index{color:#748399;font-size:12px}
-.item-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item-price{font-weight:800;color:#48d8b1}
-.icon-btn{border:0;background:transparent;color:#68768a;padding:5px;border-radius:7px}
-.icon-btn:hover{background:#213148;color:#fff}
-.breakdown{background:#111c2e;border:1px solid #213047;border-radius:11px;margin-top:15px;padding:12px}
-.line{display:flex;justify-content:space-between;padding:5px 0;font-size:13px;color:#c1cad8}.line strong{color:#ecf2fa}
-.line.fee strong{color:#ffc12b}.line.net{border-top:1px solid #27364b;padding-top:10px;margin-top:4px}.line.net strong{color:#18d0a2}
-.cost-note{font-size:11px;color:#6e7d93;margin-top:9px}
-.member-toolbar{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-bottom:14px}
-.progress-box{background:#111c2e;border:1px solid #1f3048;border-radius:12px;padding:12px;margin-bottom:12px}
-.progress-top{display:flex;justify-content:space-between;font-size:12px}.progress-top strong{color:#fff}.progress-top .remain{color:#e8c52b}
-.bar{height:9px;border-radius:99px;background:#223049;margin-top:10px;overflow:hidden}.bar > span{display:block;height:100%;background:linear-gradient(90deg,#0ebc97,#2fd6bf);border-radius:99px}
-.quick-row{display:flex;align-items:center;gap:8px;margin-top:9px;color:#77e1c3;font-size:12px}
-.quick-row .spacer{flex:1}
-.member-list{display:flex;flex-direction:column;gap:8px;max-height:440px;overflow:auto;padding-right:2px}
-.member{display:grid;grid-template-columns:20px minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:10px 11px;border:1px solid #1d2c42;background:#111c2e;border-radius:10px}
-.member.paid{opacity:.45}
-.member.paid .mname{text-decoration:line-through}.mname{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.money{font-variant-numeric:tabular-nums;color:#40d7ae;font-weight:800;font-size:12px}.member.paid .money{color:#758197}
-.status{font-size:10px;border-radius:5px;padding:4px 7px;border:1px solid #0e896e;color:#45dcba;background:#0d2a26}.status.wait{border-color:#8f6f08;color:#f1c32f;background:#2a250f}
-.check{appearance:none;width:16px;height:16px;border:1px solid #7e8da0;border-radius:3px;background:#f7fafc;position:relative;cursor:pointer}.check:checked{background:#14b68e;border-color:#14b68e}.check:checked:after{content:"✓";position:absolute;color:#07161a;font-weight:900;font-size:13px;left:2px;top:-1px}
-.cost-input{display:flex;gap:8px;align-items:center}.cost-input .prefix{color:#77859a}
-.tabs{display:flex;gap:7px;flex-wrap:wrap}.tab-content{display:none}.tab-content.active{display:block}
-.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#111c2e;border:1px solid #233249;border-radius:11px;padding:13px}.stat .slabel{font-size:11px;color:#7d8b9f}.stat .sval{font-size:20px;font-weight:900;margin-top:6px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}.modal.show{display:flex}
-.modal-card{width:min(900px,100%);max-height:88vh;overflow:auto;background:#121d2e;border:1px solid #2a3c56;border-radius:16px;box-shadow:0 20px 70px rgba(0,0,0,.45);padding:20px}
-.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.modal-head h3{margin:0}
-.small{font-size:11px;color:#8190a3}.footer-note{margin-top:18px;color:#65748a;font-size:11px;line-height:1.6}
-.empty{padding:30px;text-align:center;color:#6f7d90;font-size:13px}
-@media(max-width:1100px){.cards{grid-template-columns:repeat(2,1fr)}.main-grid{grid-template-columns:1fr}.member-toolbar{grid-template-columns:1fr auto auto}}
-@media(max-width:680px){.topbar{height:auto;min-height:90px;padding:12px 15px;align-items:flex-start}.toolbar{justify-content:flex-end}.container{padding:15px}.roundbar{padding:0 15px}.cards{grid-template-columns:1fr}.panel{padding:14px}.member{grid-template-columns:20px 1fr auto}.member .money,.member .status{grid-column:2}.member .icon-btn{grid-column:3;grid-row:1/3}.member-toolbar{grid-template-columns:1fr}.form-row{flex-direction:column}}
+:root{color-scheme:light;--bg:#f1eff6;--panel:#fff;--sunk:#f7f6fb;--line:#d9d5e6;--text:#1f1b2d;--muted:#696382;--gold:#8a5d00;--gold-bg:#f2c14e;--green:#137a45}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#15121f;--panel:#201c2e;--sunk:#191626;--line:#39334f;--text:#f1edf8;--muted:#a49dbd;--gold:#f2c14e;--green:#63d597}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans TC","Noto Sans JP","Noto Sans KR","Microsoft JhengHei",system-ui,sans-serif;line-height:1.5}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--gold-bg);outline-offset:2px}
+input,textarea,select{width:100%;min-width:0;background:var(--sunk);border:1px solid var(--line);border-radius:6px;padding:8px 10px}input[type=checkbox],input[type=radio]{width:auto;accent-color:var(--gold-bg)}
+.topbar,.toolbar,.roundbar,.panel-head,.form-row,.line,.progress-top,.quick-row,.modal-head,.brand,.title,.cost-input,.tabs,.row{display:flex;gap:8px;align-items:center}
+.topbar,.panel-head,.line,.progress-top,.modal-head{justify-content:space-between}.topbar,.toolbar{flex-wrap:wrap}.topbar{padding:14px 20px}
+.logo{display:none}.title,.panel-title{font-weight:900;font-size:19px}.subtitle,.panel-sub,.small,.note,.cost-note,.footer-note,.item-index{font-size:12px;color:var(--muted)}
+.roundbar{padding:0 20px 8px;overflow:auto;border-bottom:1px solid var(--line)}
+.btn,.round,.icon-btn{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 12px;white-space:nowrap}.icon-btn{padding:2px 8px}
+.btn.primary,.round.active,.tabs .on{background:var(--gold-bg);border-color:var(--gold-bg);color:#231a00;font-weight:700}
+.container{max-width:1200px;margin:auto;padding:20px}.tabs{margin-bottom:18px}
+.cards,.grid,.stats-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:16px}
+.card,.panel,.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}.card .icon{display:none}.card .value,.stat .sval{font-size:24px;font-weight:900;color:var(--gold)}
+.main-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}.left-col,.right-col{display:flex;flex-direction:column;gap:16px}
+.panel{margin-bottom:16px}.panel-head{margin-bottom:12px;flex-wrap:wrap}
+.item-row,.member{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.item-name,.mname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.member.paid{opacity:.5}.money,.item-price{color:var(--green);font-weight:700}.status{font-size:11px}.member-list{max-height:440px;overflow:auto}.member-toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.bar{height:8px;background:var(--line);border-radius:9px;margin-top:8px;overflow:hidden}.bar span{display:block;height:100%;background:var(--green)}
+.breakdown,.progress-box{background:var(--sunk);border-radius:8px;padding:10px;margin:12px 0}
+.modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:16px;z-index:50}.modal.show{display:grid}.modal-card{background:var(--panel);border-radius:12px;padding:20px;width:min(900px,100%);max-height:88vh;overflow:auto}.empty{color:var(--muted);text-align:center;padding:16px}
+.drop{display:block;border:2px dashed var(--line);border-radius:8px;padding:16px;text-align:center;cursor:pointer;margin-bottom:10px}#thumbs img{max-height:90px;max-width:220px;border:1px solid var(--line);border-radius:4px}#thumbs{margin-bottom:8px}#zone{caret-color:transparent;cursor:text}
+.slot.kept{border-color:var(--gold-bg);box-shadow:inset 0 0 0 1px var(--gold-bg)}.loot{display:flex;gap:8px;padding:4px 0;color:var(--green);cursor:pointer}
+.wheelbox{position:relative;width:min(380px,100%);margin:auto}.wheelbox canvas{width:100%;display:block;transition:transform 4s cubic-bezier(.12,.7,.1,1)}
+.wheelbox:after{content:"";position:absolute;top:-4px;left:calc(50% - 12px);border:12px solid transparent;border-top:24px solid var(--text)}
+@media(prefers-reduced-motion:reduce){.wheelbox canvas{transition:none}}
 </style>
 </head>
 <body>
@@ -93,7 +40,7 @@ input:focus,textarea:focus{border-color:#2bc4a2;box-shadow:0 0 0 3px rgba(43,196
   <div class="brand">
     <div class="logo">▤</div>
     <div class="title-wrap">
-      <div class="title">打團分錢計算器 <span class="badge">v2.5 多團版</span></div>
+      <div class="title">打團戰利品與分錢工具</div>
       <div class="subtitle">自動扣稅・跨團進度追蹤｜團次可右鍵刪除</div>
     </div>
   </div>
@@ -106,6 +53,25 @@ input:focus,textarea:focus{border-color:#2bc4a2;box-shadow:0 0 0 3px rgba(43,196
 <nav class="roundbar" id="roundBar"></nav>
 
 <main class="container">
+<div class="tabs"><button class="btn on" data-v="loot">戰利品與抽獎</button><button class="btn" data-v="money">分錢計算</button></div>
+<div id="lootView">
+<section class="panel"><div class="drop" id="zone" contenteditable="true" tabindex="0" role="textbox" aria-label="貼上截圖">點這裡按 Ctrl+V 貼上截圖（手機請長按貼上），再按 Enter 辨識</div><div class="row" id="thumbs" style="flex-wrap:wrap"></div><button class="btn primary" id="go" hidden>開始辨識（Enter）</button></section>
+<div class="main-grid">
+<section class="panel"><div class="panel-head"><div class="panel-title">1. 開團：辨識隊伍成員</div></div>
+<div id="teamList"></div><div class="row"><input id="tName" placeholder="手動新增成員"><button class="btn" id="tAdd">新增</button></div></section>
+<section class="panel"><div class="panel-head"><div class="panel-title">2. 打王中：辨識掉寶訊息</div></div>
+<div id="dropList"></div><div class="row"><input id="dName" placeholder="手動新增寶物"><button class="btn" id="dAdd">新增</button></div></section>
+</div>
+<div id="status" role="status" class="small"></div>
+<details class="panel"><summary>提高辨識準確度（選填 AI 辨識）</summary><p class="small">未填時使用免費的瀏覽器 OCR。填入 Anthropic API 金鑰後改用 Claude 看圖辨識（依用量付費，圖片會傳給 Anthropic）。金鑰只存在這台瀏覽器，請勿寫進程式碼或放到公用電腦。</p><input id="apiKey" type="password" placeholder="sk-ant-..."></details>
+<p><button class="btn primary" id="endBtn">結束打王</button></p>
+<div id="after">
+<h2>3. 各成員寶物（每人最多保留一個）</h2><div class="grid" id="slots"></div>
+<section class="panel"><div class="panel-head"><div class="panel-title">4. 剩餘寶物轉盤抽獎</div><label><input type="checkbox" id="once"> 中獎者移出轉盤</label></div>
+<div class="main-grid"><div><div class="wheelbox"><canvas id="wheel" width="600" height="600"></canvas></div><p style="text-align:center"><b id="prize"></b><br><button class="btn primary" id="spin">轉動轉盤</button></p></div>
+<div><b>抽獎人</b><div id="players"></div><div class="row"><input id="pName" placeholder="新增抽獎人"><button class="btn" id="pAdd">新增</button><button class="btn" id="pReset">帶入全隊</button></div><p><b>抽獎結果</b></p><div id="wins"></div><button class="btn" id="wReset">清除結果重抽</button></div></div></section>
+</div></div>
+<div id="moneyView" hidden>
   <section class="cards">
     <div class="card"><div class="label">成交總價 (Sum)</div><div class="value" id="totalValue">0 G</div><div class="note">掉落物品單價總和</div><div class="icon">▣</div></div>
     <div class="card fee"><div class="label">寄售費(5%) ＋ 稅(10%)</div><div class="value" id="feeValue">0 G</div><div class="note">扣除總計 15% 費用</div><div class="icon">▦</div></div>
@@ -173,6 +139,7 @@ input:focus,textarea:focus{border-color:#2bc4a2;box-shadow:0 0 0 3px rgba(43,196
   <div class="footer-note">
     本網站為純前端版本，資料預設保存在目前瀏覽器的 LocalStorage，可直接部署到 GitHub Pages。
   </div>
+</div>
 </main>
 
 <!-- Bulk Modal -->
@@ -218,8 +185,8 @@ const defaultMembers = ["Phoenix777","MeowMeowMilk","包包頭阿姨","師爺你
 const defaultState = {
   version:"2.5",
   rounds:[
-    {id:uid(), name:"開團 #3", date:"9/11", items:[{id:uid(),name:"打團掉落物",price:75000000}],
-     bossCost:10000000, members:defaultMembers.map(n=>({id:uid(),name:n,paid:false}))}
+    {id:uid(), name:"開團 #3", date:"9/11", items:[],
+     bossCost:10000000, members:[]}
   ],
   activeRound:0
 };
@@ -412,6 +379,87 @@ $("#closeStats").onclick=()=>closeModal("statsModal");
 document.addEventListener("keydown",e=>{if(e.key==="Escape")["bulkModal","dataModal","statsModal"].forEach(closeModal)});
 
 save();render();
+</script>
+<script src="paddle-ocr.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script>
+const status=t=>$("#status").textContent=t;
+function L(){const r=active();r.loot??=[];r.keep??={};r.wins??=[];r.players??=null;return r;}
+const norm=x=>x.toLowerCase().replace(/[\s⋯…·.・]+/g,"");
+function sim(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]!==b[j-1]));p=t;}}return 1-d[b.length]/Math.max(a.length,b.length,1);}
+function findMember(n){const k=norm(n);if(!k)return;let best,score=.6;for(const m of active().members){const a=norm(m.name);const v=a===k?2:(Math.min(a.length,k.length)>=3&&(a.startsWith(k)||k.startsWith(a)))?1.5:sim(a,k);if(v>score){score=v;best=m;}}return best;}
+function joinTeam(n){n=n.replace(/[⋯…]+|\.{2,}$/g,"").trim();if(n.length<2)return 0;const m=findMember(n);if(m){if(n.length>m.name.length&&norm(n).startsWith(norm(m.name)))m.name=n;return 0;}return addMember(n)?1:0;}
+function addDrop(d){const r=L(),m=findMember(d.owner||"");const x={id:uid(),owner:m?.id||"",raw:d.owner||"",name:d.item,time:d.time||""};
+ if(x.time&&r.loot.some(o=>o.time===x.time&&o.name===x.name&&norm(o.raw)===norm(x.raw)))return 0;
+ if(m&&x.raw.length>m.name.length&&norm(x.raw).startsWith(norm(m.name)))m.name=x.raw;r.loot.push(x);return 1;}
+let paddle,worker;
+function getPaddle(){paddle??=PaddleOCR.create({textDetectionModelName:"PP-OCRv6_small_det",textRecognitionModelName:"PP-OCRv6_small_rec",ortOptions:{backend:"wasm",numThreads:1,wasmPaths:"https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/"}}).catch(e=>{paddle=null;throw e;});return paddle;}
+async function korean(file,it){const xs=it.poly.map(p=>p[0]??p.x),ys=it.poly.map(p=>p[1]??p.y),x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y,c=document.createElement("canvas");c.width=w*3;c.height=h*3;
+ c.getContext("2d").drawImage(await createImageBitmap(file),x,y,w,h,0,0,c.width,c.height);
+ worker??=await Tesseract.createWorker("kor+eng");const t=(await worker.recognize(c)).data.text.trim();return /[\uac00-\ud7a3]/.test(t)?t.replace(/\s+/g,""):it.text;}
+async function ocr(file){if(!window.PaddleOCR)throw new Error("找不到 paddle-ocr.js，請把它和 index.html 放在同一個資料夾");
+ const [res]=await (await getPaddle()).predict(file),lines=[];
+ for(const it of res.items){let text=it.text.trim();if((it.score??1)<.85)text=await korean(file,it);if((it.score??1)>=.6||/[\uac00-\ud7a3]/.test(text))lines.push(text);}
+ const times=lines.filter(t=>/^\d{1,2}:\d{2}$/.test(t)),body=lines.filter(t=>!times.includes(t)).join("");
+ if(body.includes("找到"))return{kind:"drop",out:body.split(/(?<=%[)）])/).map((seg,i)=>{const m=seg.match(/^(.*?)找到了?\s*[\[［【]?(.+?)\s*(?:[\]］】]|[(（]\s*\d|$)/);return m&&{owner:m[1],item:m[2],time:times[i]||""};}).filter(Boolean)};
+ return{kind:"team",out:lines.map(t=>t.replace(/(…|⋯|\.{2,}).*$/,"").replace(/^\d{2,3}\s*/,"").trim()).filter(t=>/\p{L}{2}/u.test(t)&&!/成[員员]|SEA|Ch\s*\d|庭園|庭园|莊園|庄园/.test(t))};}
+const preview=location.hostname.endsWith("claudeusercontent.com");
+async function ai(file,key){const data=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result.split(",")[1]);f.readAsDataURL(file);});
+ const ask='判斷這張遊戲截圖是隊伍名單還是掉寶訊息（含「找到了」）。只回傳 JSON。隊伍名單：{"kind":"team","out":[角色名稱字串]}，忽略等級、地點、"成員 x/y"。掉寶訊息：{"kind":"drop","out":[{"owner":角色名,"item":方括號內的寶物名,"time":"HH:MM"}]}。中英日韓文與數字照原樣抄寫，被截斷的名稱保留可見部分。兩者皆非則 out 為空陣列。';
+ const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:preview?{"content-type":"application/json"}:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:preview?"claude-sonnet-4-6":"claude-sonnet-5-6",max_tokens:preview?1000:4000,messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:file.type||"image/png",data}},{type:"text",text:ask}]}]})});
+ const j=await res.json();if(!res.ok)throw new Error(j.error?.message||res.status);const t=j.content.map(c=>c.text||"").join("");return JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));}
+let queue=Promise.resolve();
+function handle(files){const round=state.activeRound;files.forEach(f=>queue=queue.then(async()=>{status("辨識中…（第一次使用需下載語言檔，請稍候）");
+ try{const key=$("#apiKey").value.trim(),{kind,out}=(key||preview)?await ai(f,key):await ocr(f);if(state.activeRound!==round)return status("已切換團次，這張圖片未加入，請重新貼上。");
+ let n=0;out.forEach(x=>n+=kind==="team"?joinTeam(String(x)):addDrop(x));save();render();status(n?`判斷為${kind==="team"?"隊伍名單":"掉寶訊息"}，新增 ${n} 筆。請核對，有錯可直接修改。`:"沒有新增資料（可能重複或辨識不到），可手動新增。");}
+ catch(e){status("辨識失敗："+e.message+"。請重新貼上或手動新增。");}}));}
+let pending=[];
+function showPending(){$("#thumbs").innerHTML=pending.map((p,i)=>`<span><img src="${p.url}" alt="待辨識截圖 ${i+1}"><button class="icon-btn" data-x="${i}" aria-label="移除">✕</button></span>`).join("");$("#go").hidden=!pending.length;}
+function run(){if(!pending.length)return;const files=pending.map(p=>p.file);pending.forEach(p=>URL.revokeObjectURL(p.url));pending=[];showPending();handle(files);}
+addEventListener("paste",e=>{if($("#lootView").hidden)return;const f=[...e.clipboardData.files].filter(f=>f.type.startsWith("image/"));if(!f.length){if(e.target.id==="zone"){e.preventDefault();status("剪貼簿裡沒有圖片，請先截圖再貼上。");}return;}
+ e.preventDefault();document.activeElement.blur();f.forEach(file=>pending.push({file,url:URL.createObjectURL(file)}));showPending();status(`已貼上 ${pending.length} 張，按 Enter 開始辨識。`);});
+$("#zone").addEventListener("beforeinput",e=>e.preventDefault());
+$("#zone").addEventListener("drop",e=>e.preventDefault());
+addEventListener("keydown",e=>{if(e.key!=="Enter"||e.isComposing||$("#lootView").hidden)return;const zone=e.target.id==="zone";if(zone)e.preventDefault();
+ if(!pending.length||(!zone&&e.target.closest("input,select,textarea,button,summary")))return;e.preventDefault();run();});
+$("#go").onclick=run;
+$("#thumbs").onclick=e=>{const i=e.target.dataset.x;if(i===undefined)return;URL.revokeObjectURL(pending[i].url);pending.splice(i,1);showPending();};
+const del=(attr,id)=>`<button class="icon-btn" data-${attr}="${id}" aria-label="刪除">✕</button>`;
+const pool=()=>{const r=L(),k=Object.values(r.keep);return r.loot.filter(x=>!k.includes(x.id)&&!r.wins.some(w=>w.id===x.id));};
+const players=()=>L().players??L().members.map(m=>m.name);
+function renderLoot(){const r=L(),ms=r.members,has=id=>ms.some(m=>m.id===id);
+ $("#teamList").innerHTML=ms.map(m=>`<div class="item-row"><input data-rename="${m.id}" value="${esc(m.name)}">${del("dm",m.id)}</div>`).join("");
+ $("#dropList").innerHTML=r.loot.map(x=>`<div class="item-row"><select data-own="${x.id}"><option value="">未指定 ${esc(x.raw)}</option>${ms.map(m=>`<option value="${m.id}" ${m.id===x.owner?"selected":""}>${esc(m.name)}</option>`).join("")}</select><input data-item="${x.id}" value="${esc(x.name)}">${del("dl",x.id)}</div>`).join("");
+ $("#endBtn").hidden=!!r.ended;$("#after").hidden=!r.ended;
+ const slots=[...ms];while(slots.length<8)slots.push(null);
+ $("#slots").innerHTML=slots.map(m=>{if(!m)return '<div class="panel slot empty">空位</div>';const list=r.loot.filter(x=>x.owner===m.id);return `<div class="panel slot ${r.keep[m.id]?"kept":""}"><b>${esc(m.name)}</b>${list.map(x=>`<label class="loot"><input type="checkbox" data-keep="${x.id}" data-m="${m.id}" ${r.keep[m.id]===x.id?"checked":""} ${r.wins.length?"disabled":""}>${esc(x.name)}</label>`).join("")||'<div class="small">沒有寶物</div>'}</div>`;}).join("");
+ const p=pool();$("#prize").textContent=p.length?`下一個獎品：${p[0].name}（剩 ${p.length} 個）`:"沒有待抽的寶物";
+ $("#players").innerHTML=players().map((n,i)=>`<div class="item-row"><span class="item-name">${esc(n)}</span>${del("dp",i)}</div>`).join("");
+ $("#wins").innerHTML=r.wins.map(w=>`<div class="item-row"><span class="item-name">${esc(w.item)}</span><b>${esc(w.who)}</b></div>`).join("")||'<div class="small">尚未抽獎</div>';
+ if(!spinning)drawWheel(players());}
+function drawWheel(a){const c=$("#wheel"),g=c.getContext("2d"),n=a.length||1,step=2*Math.PI/n;c.style.transition="none";c.style.transform="";c.offsetWidth;c.style.transition="";g.clearRect(0,0,600,600);
+ for(let i=0;i<n;i++){const s=-Math.PI/2+i*step;g.beginPath();g.moveTo(300,300);g.arc(300,300,295,s,s+step);g.fillStyle=`hsl(${i*360/n} 55% 72%)`;g.fill();g.save();g.translate(300,300);g.rotate(s+step/2);g.fillStyle="#17131f";g.font="bold 24px sans-serif";g.textAlign="right";g.fillText((a[i]||"").slice(0,10),280,8);g.restore();}}
+let spinning=false;
+$("#spin").onclick=()=>{const a=[...players()],prize=pool()[0],r=L();if(spinning||!prize||!a.length)return status("需要至少一位抽獎人與一個待抽寶物。");
+ drawWheel(a);spinning=true;$("#lootView").inert=true;$("#roundBar").inert=true;const i=crypto.getRandomValues(new Uint32Array(1))[0]%a.length;$("#wheel").style.transform=`rotate(${1800-(i+.5)*360/a.length}deg)`;
+ setTimeout(()=>{r.wins.push({id:prize.id,item:prize.name,who:a[i]});if($("#once").checked)r.players=a.filter((_,j)=>j!==i);save();status(`${a[i]} 抽中 ${prize.name}`);$("#lootView").inert=false;$("#roundBar").inert=false;setTimeout(()=>{spinning=false;render();},1500);},matchMedia("(prefers-reduced-motion:reduce)").matches?0:4100);};
+const commit=()=>{save();render();};
+$("#lootView").addEventListener("change",e=>{const d=e.target.dataset,r=L(),v=e.target.value;
+ if(d.rename)r.members.find(m=>m.id===d.rename).name=v.trim()||"未命名";
+ else if(d.own){const x=r.loot.find(x=>x.id===d.own);for(const k in r.keep)if(r.keep[k]===x.id)delete r.keep[k];x.owner=v;}
+ else if(d.item)r.loot.find(x=>x.id===d.item).name=v;
+ else if(d.keep){if(e.target.checked)r.keep[d.m]=d.keep;else delete r.keep[d.m];}else return;commit();});
+$("#lootView").addEventListener("click",e=>{const d=e.target.dataset,r=L();
+ if(d.dm){r.members=r.members.filter(m=>m.id!==d.dm);delete r.keep[d.dm];}
+ else if(d.dl){r.loot=r.loot.filter(x=>x.id!==d.dl);r.wins=r.wins.filter(w=>w.id!==d.dl);for(const k in r.keep)if(r.keep[k]===d.dl)delete r.keep[k];}
+ else if(d.dp!==undefined)r.players=players().filter((_,i)=>i!=d.dp);else return;commit();});
+const adder=(btn,input,fn)=>{$(btn).onclick=()=>{const v=$(input).value.trim();if(!v)return;fn(v);$(input).value="";commit();};$(input).onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)$(btn).click();};};
+adder("#tAdd","#tName",addMember);adder("#dAdd","#dName",v=>addDrop({owner:"",item:v}));adder("#pAdd","#pName",v=>L().players=[...players(),v]);
+$("#pReset").onclick=()=>{L().players=null;commit();};$("#wReset").onclick=()=>{if(confirm("清除本團抽獎結果？")){L().wins=[];commit();}};
+$("#endBtn").onclick=()=>{L().ended=true;commit();$("#after").scrollIntoView();};
+$("#apiKey").value=localStorage.getItem("raid_ai_key")||"";$("#apiKey").onchange=e=>localStorage.setItem("raid_ai_key",e.target.value.trim());
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-v]").forEach(x=>x.classList.toggle("on",x===b));$("#lootView").hidden=b.dataset.v!=="loot";$("#moneyView").hidden=b.dataset.v!=="money";});
+const baseRender=render;render=function(){baseRender();renderLoot();};render();
 </script>
 </body>
 </html>
