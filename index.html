@@ -66,8 +66,8 @@ input,textarea,select{width:100%;min-width:0;background:var(--sunk);border:1px s
 <details class="panel"><summary>提高辨識準確度（選填 AI 辨識）</summary><p class="small">未填時使用免費的瀏覽器 OCR。填入 Anthropic API 金鑰後改用 Claude 看圖辨識（依用量付費，圖片會傳給 Anthropic）。金鑰只存在這台瀏覽器，請勿寫進程式碼或放到公用電腦。</p><input id="apiKey" type="password" placeholder="sk-ant-..."></details>
 <p><button class="btn primary" id="endBtn">結束打王</button></p>
 <div id="after">
-<h2>3. 各成員寶物（每人最多保留一個）</h2><div class="grid" id="slots"></div>
-<section class="panel"><div class="panel-head"><div class="panel-title">4. 剩餘寶物轉盤抽獎</div><label><input type="checkbox" id="once"> 中獎者移出轉盤</label></div>
+<section class="panel"><div class="panel-head"><div class="panel-title">3. 寶物轉盤抽獎</div><label><input type="checkbox" id="once"> 中獎者移出轉盤</label></div>
+<p><b>勾選要抽的寶物</b> <button class="btn" id="allOn">全選</button> <button class="btn" id="allOff">全不選</button></p><div id="picks"></div>
 <div class="wheels"><div><p><b>抽人</b></p><div class="wheelbox"><canvas id="wheel" width="600" height="600" aria-label="抽人轉盤"></canvas></div></div><div><p><b>抽寶物</b></p><div class="wheelbox"><canvas id="itemWheel" width="600" height="600" aria-label="抽寶物轉盤"></canvas></div></div></div>
 <p style="text-align:center"><b id="prize" role="status"></b><br><button class="btn primary" id="spin">兩個轉盤一起轉</button></p>
 <div class="main-grid"><div><b>抽獎人</b><div id="players"></div><div class="row"><input id="pName" placeholder="新增抽獎人"><button class="btn" id="pAdd">新增</button><button class="btn" id="pReset">帶入全隊</button></div></div><div><p><b>抽獎結果</b></p><div id="wins"></div><button class="btn" id="wReset">清除結果重抽</button></div></div></section>
@@ -385,7 +385,7 @@ save();render();
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script>
 const status=t=>$("#status").textContent=t;
-function L(){const r=active();r.loot??=[];r.keep??={};r.wins??=[];r.players??=null;return r;}
+function L(){const r=active();r.loot??=[];r.pick??={};r.wins??=[];r.players??=null;return r;}
 const norm=x=>x.toLowerCase().replace(/[\s⋯…·.・]+/g,"");
 function sim(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]!==b[j-1]));p=t;}}return 1-d[b.length]/Math.max(a.length,b.length,1);}
 function findMember(n){const k=norm(n);if(!k)return;let best,score=.6;for(const m of active().members){const a=norm(m.name);const v=a===k?2:(Math.min(a.length,k.length)>=3&&(a.startsWith(k)||k.startsWith(a)))?1.5:sim(a,k);if(v>score){score=v;best=m;}}return best;}
@@ -426,15 +426,14 @@ addEventListener("keydown",e=>{if(e.key!=="Enter"||e.isComposing||$("#lootView")
 $("#go").onclick=run;
 $("#thumbs").onclick=e=>{const i=e.target.dataset.x;if(i===undefined)return;URL.revokeObjectURL(pending[i].url);pending.splice(i,1);showPending();};
 const del=(attr,id)=>`<button class="icon-btn" data-${attr}="${id}" aria-label="刪除">✕</button>`;
-const pool=()=>{const r=L(),k=Object.values(r.keep);return r.loot.filter(x=>!k.includes(x.id)&&!r.wins.some(w=>w.id===x.id));};
+const pool=()=>{const r=L();return r.loot.filter(x=>r.pick[x.id]&&!r.wins.some(w=>w.id===x.id));};
 const players=()=>L().players??L().members.map(m=>m.name);
 function renderLoot(){const r=L(),ms=r.members,has=id=>ms.some(m=>m.id===id);
  $("#teamList").innerHTML=ms.map(m=>`<div class="item-row"><input data-rename="${m.id}" value="${esc(m.name)}">${del("dm",m.id)}</div>`).join("");
  $("#dropList").innerHTML=r.loot.map(x=>`<div class="item-row"><select data-own="${x.id}"><option value="">未指定 ${esc(x.raw)}</option>${ms.map(m=>`<option value="${m.id}" ${m.id===x.owner?"selected":""}>${esc(m.name)}</option>`).join("")}</select><input data-item="${x.id}" value="${esc(x.name)}">${del("dl",x.id)}</div>`).join("");
  $("#endBtn").hidden=!!r.ended;$("#after").hidden=!r.ended;
- const slots=[...ms];while(slots.length<8)slots.push(null);
- $("#slots").innerHTML=slots.map(m=>{if(!m)return '<div class="panel slot empty">空位</div>';const list=r.loot.filter(x=>x.owner===m.id);return `<div class="panel slot ${r.keep[m.id]?"kept":""}"><b>${esc(m.name)}</b>${list.map(x=>`<label class="loot"><input type="checkbox" data-keep="${x.id}" data-m="${m.id}" ${r.keep[m.id]===x.id?"checked":""} ${r.wins.length?"disabled":""}>${esc(x.name)}</label>`).join("")||'<div class="small">沒有寶物</div>'}</div>`;}).join("");
- const p=pool();if(!spinning)$("#prize").textContent=p.length?`剩 ${p.length} 個寶物待抽`:"沒有待抽的寶物";
+ $("#picks").innerHTML=r.loot.map(x=>{const won=r.wins.some(w=>w.id===x.id),o=ms.find(m=>m.id===x.owner);return `<label class="loot"><input type="checkbox" data-pick="${x.id}" ${r.pick[x.id]?"checked":""} ${won?"disabled":""}><span>${esc(x.name)} <span class="small">${esc(o?.name||x.raw||"未指定")}${won?"・已抽出":""}</span></span></label>`;}).join("")||'<div class="small">還沒有寶物</div>';
+ const p=pool();if(!spinning)$("#prize").textContent=p.length?`剩 ${p.length} 個寶物待抽`:"請勾選要抽的寶物";
  $("#players").innerHTML=players().map((n,i)=>`<div class="item-row"><span class="item-name">${esc(n)}</span>${del("dp",i)}</div>`).join("");
  $("#wins").innerHTML=r.wins.map(w=>`<div class="item-row"><span class="item-name">${esc(w.item)}</span><b>${esc(w.who)}</b></div>`).join("")||'<div class="small">尚未抽獎</div>';
  if(!spinning){drawWheel(players(),"#wheel");drawWheel(p.map(x=>x.name),"#itemWheel");}}
@@ -450,15 +449,16 @@ $("#spin").onclick=()=>{const a=[...players()],p=pool(),r=L();if(spinning||!p.le
 const commit=()=>{save();render();};
 $("#lootView").addEventListener("change",e=>{const d=e.target.dataset,r=L(),v=e.target.value;
  if(d.rename)r.members.find(m=>m.id===d.rename).name=v.trim()||"未命名";
- else if(d.own){const x=r.loot.find(x=>x.id===d.own);for(const k in r.keep)if(r.keep[k]===x.id)delete r.keep[k];x.owner=v;}
+ else if(d.own){const x=r.loot.find(x=>x.id===d.own);x.owner=v;}
  else if(d.item)r.loot.find(x=>x.id===d.item).name=v;
- else if(d.keep){if(e.target.checked)r.keep[d.m]=d.keep;else delete r.keep[d.m];}else return;commit();});
+ else if(d.pick){if(e.target.checked)r.pick[d.pick]=true;else delete r.pick[d.pick];}else return;commit();});
 $("#lootView").addEventListener("click",e=>{const d=e.target.dataset,r=L();
- if(d.dm){r.members=r.members.filter(m=>m.id!==d.dm);delete r.keep[d.dm];}
- else if(d.dl){r.loot=r.loot.filter(x=>x.id!==d.dl);r.wins=r.wins.filter(w=>w.id!==d.dl);for(const k in r.keep)if(r.keep[k]===d.dl)delete r.keep[k];}
+ if(d.dm){r.members=r.members.filter(m=>m.id!==d.dm);}
+ else if(d.dl){r.loot=r.loot.filter(x=>x.id!==d.dl);r.wins=r.wins.filter(w=>w.id!==d.dl);}
  else if(d.dp!==undefined)r.players=players().filter((_,i)=>i!=d.dp);else return;commit();});
 const adder=(btn,input,fn)=>{$(btn).onclick=()=>{const v=$(input).value.trim();if(!v)return;fn(v);$(input).value="";commit();};$(input).onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)$(btn).click();};};
 adder("#tAdd","#tName",addMember);adder("#dAdd","#dName",v=>addDrop({owner:"",item:v}));adder("#pAdd","#pName",v=>L().players=[...players(),v]);
+$("#allOn").onclick=()=>{const r=L();r.loot.forEach(x=>r.pick[x.id]=true);commit();};$("#allOff").onclick=()=>{L().pick={};commit();};
 $("#pReset").onclick=()=>{L().players=null;commit();};$("#wReset").onclick=()=>{if(confirm("清除本團抽獎結果？")){L().wins=[];commit();}};
 $("#endBtn").onclick=()=>{L().ended=true;commit();$("#after").scrollIntoView();};
 $("#apiKey").value=localStorage.getItem("raid_ai_key")||"";$("#apiKey").onchange=e=>localStorage.setItem("raid_ai_key",e.target.value.trim());
