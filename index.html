@@ -452,8 +452,9 @@ $("#spin").onclick=()=>{const e=eligible(),a=[...e.list],p=pool(),r=L();if(spinn
  drawWheel(a,"#wheel");drawWheel(p.map(x=>x.name),"#itemWheel");spinning=true;$("#lootView").inert=true;$("#roundBar").inert=true;$("#prize").textContent="抽獎中…";
  const pick=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n,turn=(id,i,n,t)=>{const c=$(id),end=`rotate(${t*360-(i+.5)*360/n}deg)`;c.animate([{transform:"rotate(0deg)"},{transform:end}],{duration:4000,easing:"cubic-bezier(.12,.7,.1,1)"});c.style.transform=end;};
  const i=pick(a.length),j=pick(p.length),prize=p[j];turn("#wheel",i,a.length,5);turn("#itemWheel",j,p.length,7);
- setTimeout(()=>{r.wins.push({id:prize.id,item:prize.name,who:a[i],round:e.round});save();$("#prize").textContent=`${a[i]} 抽中 ${prize.name}`;$("#lootView").inert=false;$("#roundBar").inert=false;
-  const msg=$("#prize").textContent;render();$("#prize").textContent=msg;spinning=false;},4100);};
+ setTimeout(()=>{r.wins.push({id:prize.id,item:prize.name,who:a[i],round:e.round});save();$("#prize").textContent=`${a[i]} 抽中 ${prize.name}`;
+  const msg=$("#prize").textContent;render();
+  setTimeout(()=>{spinning=false;render();$("#prize").textContent=msg;$("#lootView").inert=false;$("#roundBar").inert=false;},1200);},4100);};
 const commit=()=>{save();render();};
 $("#lootView").addEventListener("change",e=>{const d=e.target.dataset,r=L(),v=e.target.value;
  if(d.rename)r.members.find(m=>m.id===d.rename).name=v.trim()||"未命名";
